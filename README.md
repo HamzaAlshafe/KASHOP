@@ -1,0 +1,200 @@
+# KASHOP
+
+An e-commerce REST API built with **ASP.NET Core (.NET 10)**, **Entity Framework Core** and **SQL Server**.
+
+> 🚧 **Learning project, work in progress.**
+> I'm building KASHOP while taking a backend development course with the Knowledge Academy. The goal is to practice how a real backend is structured: layered architecture, EF Core, authentication, localization and file uploads. Features are added step by step, so some parts are incomplete or will change.
+
+---
+
+## Features
+
+**Done so far**
+
+- **Layered architecture**: Presentation (API), Business Logic and Data Access layers in separate projects
+- **Generic repository** with async methods, `CancellationToken` support and filtered queries
+- **Categories**: create, list, get by id, delete
+- **Brands**: list and add
+- **Products**: create with image upload, list all
+- **Multilingual content** (English and Arabic): category and product names/descriptions are stored as translations, and the response language is picked from the `Accept-Language` header
+- **Image uploads** saved to `wwwroot/images` with unique file names
+- **ASP.NET Core Identity** with a custom `ApplicationUser` (full name, city, street)
+- **JWT authentication**: register and login endpoints, token includes user id, username, email and roles
+- **Role seeding** at startup: `SuperAdmin`, `Admin`, `User`
+- **Mapster** for mapping between entities and DTOs
+- **EF Core migrations** with seed data for categories and brands
+
+**Planned / in progress**
+
+- [ ] Email confirmation (login currently requires a confirmed email, but the confirmation flow isn't built yet)
+- [ ] Role-based authorization on admin endpoints
+- [ ] Update endpoints for categories, brands and products
+- [ ] Product details, search, filtering and pagination
+- [ ] Cart, orders and checkout
+- [ ] Global error handling and input validation
+- [ ] API documentation UI and unit tests
+
+---
+
+## Tech Stack
+
+| Area | Technology |
+|---|---|
+| Framework | ASP.NET Core Web API (.NET 10) |
+| ORM | Entity Framework Core 10 |
+| Database | SQL Server |
+| Auth | ASP.NET Core Identity + JWT Bearer |
+| Mapping | Mapster |
+| API docs | OpenAPI (`Microsoft.AspNetCore.OpenApi`) |
+
+---
+
+## Project Structure
+
+```
+KASHOP/
+├── KASHOP.PL/            # Presentation layer (Web API)
+│   ├── Controllers/      # Auth, Brands, Categories, Products
+│   ├── Utils/            # Startup seeders (roles)
+│   ├── wwwroot/images/   # Uploaded images
+│   └── Program.cs        # DI, Identity, JWT, localization setup
+│
+├── KASHOP.BLL/           # Business logic layer
+│   ├── Settings/         # AuthService, Mapster config, supported languages
+│   ├── CategoryService.cs
+│   ├── ProductService.cs
+│   ├── FileService.cs
+│   └── TokenService.cs
+│
+└── KASHOP.DAL/           # Data access layer
+    ├── Data/             # ApplicationDbContext
+    ├── Models/           # Entities (Category, Product, Brand, translations, user)
+    ├── DTO/              # Request and response models
+    ├── Repositories/     # Generic repository
+    └── Migrations/       # EF Core migrations
+```
+
+Dependencies flow one way: `PL → BLL → DAL`.
+
+---
+
+## Data Model
+
+```
+Category 1 ── * CategoryTranslation   (Name, Language)
+Category 1 ── * Product
+Product  1 ── * ProductTranslation    (Name, Description, Language)
+Brand                                  (Name, Image)
+ApplicationUser : IdentityUser         (FullName, City, Street)
+```
+
+Translatable fields live in separate translation tables, one row per language, instead of extra columns like `NameEn` / `NameAr`. This makes adding a new language a data change, not a schema change.
+
+---
+
+## API Endpoints
+
+| Method | Endpoint | Description | Auth |
+|---|---|---|---|
+| `POST` | `/api/Auth/Register` | Register a new user | |
+| `POST` | `/api/Auth/Login` | Log in and get a JWT | |
+| `GET` | `/api/Categories` | List categories | 🔒 |
+| `GET` | `/api/Categories/{id}` | Get a category by id | 🔒 |
+| `POST` | `/api/Categories` | Create a category with translations | 🔒 |
+| `DELETE` | `/api/Categories/{id}` | Delete a category | 🔒 |
+| `GET` | `/api/Brands` | List brands | |
+| `POST` | `/api/Brands` | Add a brand | |
+| `GET` | `/api/Products` | List products | |
+| `POST` | `/api/Products` | Create a product (multipart form, with image) | |
+
+🔒 = requires `Authorization: Bearer <token>`
+
+Send `Accept-Language: ar` to get Arabic content, or `en` (default) for English.
+
+### Example: create a category
+
+```http
+POST /api/Categories
+Authorization: Bearer <token>
+Content-Type: application/json
+
+{
+  "status": true,
+  "translations": [
+    { "name": "Electronics", "language": "en" },
+    { "name": "إلكترونيات", "language": "ar" }
+  ]
+}
+```
+
+---
+
+## Getting Started
+
+### Prerequisites
+
+- [.NET 10 SDK](https://dotnet.microsoft.com/download)
+- SQL Server (LocalDB, Express or Developer edition)
+- EF Core CLI tools: `dotnet tool install --global dotnet-ef`
+
+### 1. Clone the repo
+
+```bash
+git clone https://github.com/HamzaAlshafe/KASHOP.git
+cd KASHOP
+```
+
+### 2. Configure the database
+
+Edit the connection string in `KASHOP.PL/appsettings.json` if your SQL Server instance isn't the default local one:
+
+```json
+"ConnectionStrings": {
+  "DefaultConnection": "Data Source=.;Database=KASHOP;Integrated Security=True;Trust Server Certificate=True"
+}
+```
+
+### 3. Set the JWT settings
+
+The JWT values are not committed to the repo. Set them with [User Secrets](https://learn.microsoft.com/aspnet/core/security/app-secrets):
+
+```bash
+cd KASHOP.PL
+dotnet user-secrets set "Jwt:SecretKey" "<a-long-random-key-at-least-32-characters>"
+dotnet user-secrets set "Jwt:Issuer" "KASHOP"
+dotnet user-secrets set "Jwt:Audience" "KASHOP"
+```
+
+### 4. Apply migrations
+
+```bash
+dotnet ef database update --project KASHOP.DAL --startup-project KASHOP.PL
+```
+
+### 5. Run
+
+```bash
+dotnet run --project KASHOP.PL
+```
+
+In development, the OpenAPI document is available at `/openapi/v1.json`. You can also try the requests in `KASHOP.PL/KASHOP.PL.http` from Visual Studio or VS Code.
+
+---
+
+## What I'm Learning
+
+- Splitting an API into presentation, business and data layers
+- Generic repositories and the service layer pattern
+- EF Core relationships, Fluent API configuration and migrations
+- Storing multilingual data and request localization
+- Handling file uploads in ASP.NET Core
+- Authentication with Identity and JWT
+- Async programming with `CancellationToken`
+
+---
+
+## Author
+
+**Hamza Alshafei**, Computer Systems Engineering student at the Arab American University (AAUP)
+
+GitHub: [@HamzaAlshafe](https://github.com/HamzaAlshafe)
