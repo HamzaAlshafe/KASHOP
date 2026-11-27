@@ -7,11 +7,11 @@ using System.Text;
 
 namespace KASHOP.BLL
 {
-    public class EmailSender : IEmailService
+    public class EmailService : IEmailService
     {
         private readonly IConfiguration _config;
 
-        public EmailSender(IConfiguration config) {
+        public EmailService(IConfiguration config) {
             _config = config;
         }
         public async Task SendEmailAsync(string to, string subject, string htmlBody)

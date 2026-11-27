@@ -19,18 +19,26 @@ namespace KASHOP.BLL.Settings
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly ITokenService _tokenService;
         private readonly SignInManager<ApplicationUser> _signInManager;
+        private readonly IEmailService _emailService;
 
-        public AuthService(UserManager<ApplicationUser> userManger, ITokenService tokenService,SignInManager<ApplicationUser> signInManager)
+        public AuthService(UserManager<ApplicationUser> userManger, ITokenService tokenService,SignInManager<ApplicationUser> signInManager, IEmailService emailService)
         {
             _userManager = userManger;
             _tokenService = tokenService;
             _signInManager = signInManager;
+            _emailService = emailService;
         }
         public async Task<(bool Success, List<string> Errors)> RegisterAsync(RegisterRequest request)
         {
             var user = request.Adapt<ApplicationUser>();
             var result = await _userManager.CreateAsync(user,request.Password);
 
+            var token = await _userManager.GenerateEmailConfirmationTokenAsync(user);
+            var encodedToken = Uri.EscapeDataString(token);
+
+            var link = $"https://localhost:7000/api/auth/confirm-email?userId={user.Id}&token={encodedToken}";
+
+            await _emailService.SendEmailAsync(user.Email,"Confirm Your Email",$"Click here to confirm your email : <a href={link}>Confirm Email</a>");
             if (!result.Succeeded)
             {
                 return (false, result.Errors.Select(e => e.Description).ToList());
@@ -60,6 +68,19 @@ namespace KASHOP.BLL.Settings
             };
             return (true, [], response);
 
+        }
+
+        public async Task<(bool Success,string Error)> ConfirmEmailAsync(string userId, string token)
+        {
+            var user = await _userManager.FindByIdAsync(userId);
+            if(user is null)
+                return (false, "Invalid Confirmation Link");
+
+            if(user.EmailConfirmed)
+                return (false, "Email is already confirmed");
+
+            var result = await _userManager.ConfirmEmailAsync(user, token);
+            return result.Succeeded ? (true, null) : (false, "Email confirmation failed");
         }
         
     }

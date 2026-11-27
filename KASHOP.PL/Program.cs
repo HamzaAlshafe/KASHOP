@@ -1,4 +1,5 @@
 
+using System.Text;
 using KASHOP.BLL;
 using KASHOP.BLL.Settings;
 using KASHOP.DAL.Data;
@@ -7,11 +8,11 @@ using KASHOP.DAL.Repositories;
 using KASHOP.PL.Utils;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity.UI.Services;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
-using System.Text;
 
 namespace KASHOP.PL
 {
@@ -85,7 +86,7 @@ namespace KASHOP.PL
             builder.Services.AddScoped<ISeedData, RoleSeedData>();
             builder.Services.AddScoped<IAuthService,AuthService>();
             builder.Services.AddScoped<ITokenService,TokenService>();
-            builder.Services.AddScoped<IEmailService,EmailSender>();
+            builder.Services.AddTransient<IEmailService, EmailService>();
             builder.Services.AddDbContext<ApplicationDbContext>
                 (options => options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
             
