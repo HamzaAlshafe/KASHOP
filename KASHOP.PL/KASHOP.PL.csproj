@@ -7,10 +7,6 @@
     <UserSecretsId>58319729-a518-4db1-9782-93ad3fb62960</UserSecretsId>
   </PropertyGroup>
 
-	<ItemGroup>
-		<FrameworkReference Include ="Microsoft.AspNetCore.App"/>
-	</ItemGroup>
-
   <ItemGroup>
     <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.15" />
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.10" />

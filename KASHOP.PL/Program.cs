@@ -85,6 +85,7 @@ namespace KASHOP.PL
             builder.Services.AddScoped<ISeedData, RoleSeedData>();
             builder.Services.AddScoped<IAuthService,AuthService>();
             builder.Services.AddScoped<ITokenService,TokenService>();
+            builder.Services.AddScoped<IEmailService,EmailSender>();
             builder.Services.AddDbContext<ApplicationDbContext>
                 (options => options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
             
