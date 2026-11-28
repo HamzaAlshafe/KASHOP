@@ -32,7 +32,7 @@ namespace KASHOP.DAL.Migrations
                 nullable: true);
 
             migrationBuilder.AddColumn<string>(
-                name: "UpdatedAtId",
+                name: "UpdatedById",
                 table: "Products",
                 type: "nvarchar(max)",
                 nullable: true);
@@ -64,7 +64,7 @@ namespace KASHOP.DAL.Migrations
                 nullable: true);
 
             migrationBuilder.AddColumn<string>(
-                name: "UpdatedAtId",
+                name: "UpdatedById",
                 table: "Categories",
                 type: "nvarchar(max)",
                 nullable: true);
@@ -174,7 +174,7 @@ namespace KASHOP.DAL.Migrations
                 table: "Products");
 
             migrationBuilder.DropColumn(
-                name: "UpdatedAtId",
+                name: "UpdatedById",
                 table: "Products");
 
             migrationBuilder.DropColumn(
@@ -194,7 +194,7 @@ namespace KASHOP.DAL.Migrations
                 table: "Categories");
 
             migrationBuilder.DropColumn(
-                name: "UpdatedAtId",
+                name: "UpdatedById",
                 table: "Categories");
 
             migrationBuilder.DropColumn(

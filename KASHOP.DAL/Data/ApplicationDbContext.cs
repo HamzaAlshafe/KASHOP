@@ -62,7 +62,7 @@ namespace KASHOP.DAL.Data
                 else if (entry.State == EntityState.Modified)
                 {
                     entry.Entity.UpdatedAt = Now;
-                    entry.Entity.UpdatedAtId = userId;
+                    entry.Entity.UpdatedById = userId;
 
                     entry.Property(e => e.CreatedAt).IsModified = false;
                     entry.Property(e => e.CreatedById).IsModified = false;

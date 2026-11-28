@@ -142,7 +142,7 @@ namespace KASHOP.DAL.Migrations
                     b.Property<DateTime?>("UpdatedAt")
                         .HasColumnType("datetime2");
 
-                    b.Property<string>("UpdatedAtId")
+                    b.Property<string>("UpdatedById")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("UpdatedById")
@@ -221,7 +221,7 @@ namespace KASHOP.DAL.Migrations
                     b.Property<DateTime?>("UpdatedAt")
                         .HasColumnType("datetime2");
 
-                    b.Property<string>("UpdatedAtId")
+                    b.Property<string>("UpdatedById")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("UpdatedById")

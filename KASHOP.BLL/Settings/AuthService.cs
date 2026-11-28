@@ -33,16 +33,17 @@ namespace KASHOP.BLL.Settings
             var user = request.Adapt<ApplicationUser>();
             var result = await _userManager.CreateAsync(user,request.Password);
 
+            if (!result.Succeeded)
+            {
+                return (false, result.Errors.Select(e => e.Description).ToList());
+            }
+
             var token = await _userManager.GenerateEmailConfirmationTokenAsync(user);
             var encodedToken = Uri.EscapeDataString(token);
 
             var link = $"https://localhost:7000/api/auth/confirm-email?userId={user.Id}&token={encodedToken}";
 
             await _emailService.SendEmailAsync(user.Email,"Confirm Your Email",$"Click here to confirm your email : <a href={link}>Confirm Email</a>");
-            if (!result.Succeeded)
-            {
-                return (false, result.Errors.Select(e => e.Description).ToList());
-            }
             return (true, []);
         }
 
