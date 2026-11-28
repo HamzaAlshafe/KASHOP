@@ -112,8 +112,8 @@ Audit fields are filled in one place: `ApplicationDbContext.SaveChangesAsync` re
 | `DELETE` | `/api/Categories/{id}` | Delete a category | 🔒 |
 | `GET` | `/api/Brands` | List brands | |
 | `POST` | `/api/Brands` | Add a brand | |
-| `GET` | `/api/Products` | List products | |
-| `POST` | `/api/Products` | Create a product (multipart form, with image) | |
+| `GET` | `/api/Products` | List products | 🔒 |
+| `POST` | `/api/Products` | Create a product (multipart form, with image) | 🔒 |
 
 🔒 = requires `Authorization: Bearer <token>`
 
