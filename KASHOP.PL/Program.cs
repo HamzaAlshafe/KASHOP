@@ -28,6 +28,8 @@ namespace KASHOP.PL
             // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
             builder.Services.AddOpenApi();
 
+            builder.Services.AddHttpContextAccessor();
+
             builder.Services.Configure<RequestLocalizationOptions>(options => {
                 options.SetDefaultCulture(SupportedLanguages.Default);
                 options.AddSupportedCultures(SupportedLanguages.Languages);
