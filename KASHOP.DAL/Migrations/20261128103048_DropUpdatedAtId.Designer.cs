@@ -12,8 +12,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace KASHOP.DAL.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20261128102509_FixUpdatedById")]
-    partial class FixUpdatedById
+    [Migration("20261128103048_DropUpdatedAtId")]
+    partial class DropUpdatedAtId
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
