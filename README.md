@@ -19,14 +19,17 @@ An e-commerce REST API built with **ASP.NET Core (.NET 10)**, **Entity Framework
 - **Multilingual content** (English and Arabic): category and product names/descriptions are stored as translations, and the response language is picked from the `Accept-Language` header
 - **Image uploads** saved to `wwwroot/images` with unique file names
 - **ASP.NET Core Identity** with a custom `ApplicationUser` (full name, city, street)
-- **JWT authentication**: register and login endpoints, token includes user id, username, email and roles
+- **JWT authentication**: register and login endpoints, token uses the standard claim types (`NameIdentifier`, `Name`, `Email`, `Role`)
+- **Email confirmation**: a confirmation link is emailed on registration (SMTP), and users must confirm before logging in
+- **Audit tracking**: categories and products automatically record `CreatedAt`, `CreatedBy`, `UpdatedAt` and `UpdatedBy` when saved
 - **Role seeding** at startup: `SuperAdmin`, `Admin`, `User`
 - **Mapster** for mapping between entities and DTOs
 - **EF Core migrations** with seed data for categories and brands
 
 **Planned / in progress**
 
-- [ ] Email confirmation (login currently requires a confirmed email, but the confirmation flow isn't built yet)
+- [x] Email confirmation
+- [ ] Resend confirmation email and password reset
 - [ ] Role-based authorization on admin endpoints
 - [ ] Update endpoints for categories, brands and products
 - [ ] Product details, search, filtering and pagination
@@ -86,9 +89,13 @@ Category 1 ── * Product
 Product  1 ── * ProductTranslation    (Name, Description, Language)
 Brand                                  (Name, Image)
 ApplicationUser : IdentityUser         (FullName, City, Street)
+
+Category, Product : AuditableEntity    (CreatedAt, CreatedBy, UpdatedAt, UpdatedBy)
 ```
 
 Translatable fields live in separate translation tables, one row per language, instead of extra columns like `NameEn` / `NameAr`. This makes adding a new language a data change, not a schema change.
+
+Audit fields are filled in one place: `ApplicationDbContext.SaveChangesAsync` reads the current user from the JWT and sets the values for every `AuditableEntity` being added or modified.
 
 ---
 
@@ -98,6 +105,7 @@ Translatable fields live in separate translation tables, one row per language, i
 |---|---|---|---|
 | `POST` | `/api/Auth/Register` | Register a new user | |
 | `POST` | `/api/Auth/Login` | Log in and get a JWT | |
+| `GET` | `/api/Auth/confirm-email?userId=&token=` | Confirm an email (the link sent on registration) | |
 | `GET` | `/api/Categories` | List categories | 🔒 |
 | `GET` | `/api/Categories/{id}` | Get a category by id | 🔒 |
 | `POST` | `/api/Categories` | Create a category with translations | 🔒 |
@@ -165,13 +173,24 @@ dotnet user-secrets set "Jwt:Issuer" "KASHOP"
 dotnet user-secrets set "Jwt:Audience" "KASHOP"
 ```
 
-### 4. Apply migrations
+### 4. Set the email (SMTP) settings
+
+Registration sends a confirmation email. The host, port and sender address are in `appsettings.json` under `EmailSettings` (Gmail SMTP by default). Set your own sender address there, and keep the password in User Secrets:
+
+```bash
+dotnet user-secrets set "EmailSettings:Email" "<your-email@gmail.com>"
+dotnet user-secrets set "EmailSettings:Password" "<your-app-password>"
+```
+
+For Gmail, use an [App Password](https://support.google.com/accounts/answer/185833), not your normal account password.
+
+### 5. Apply migrations
 
 ```bash
 dotnet ef database update --project KASHOP.DAL --startup-project KASHOP.PL
 ```
 
-### 5. Run
+### 6. Run
 
 ```bash
 dotnet run --project KASHOP.PL
@@ -190,6 +209,8 @@ In development, the OpenAPI document is available at `/openapi/v1.json`. You can
 - Handling file uploads in ASP.NET Core
 - Authentication with Identity and JWT
 - Async programming with `CancellationToken`
+- Sending emails with SMTP and confirming accounts with Identity tokens
+- Overriding `SaveChangesAsync` for automatic audit fields
 
 ---
 

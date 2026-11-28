@@ -22,7 +22,8 @@ namespace KASHOP.DAL.Data
             public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options,IHttpContextAccessor httpContextAccessor)
                 : base(options)
             {
-            }
+            _httpContextAccessor = httpContextAccessor;
+        }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
