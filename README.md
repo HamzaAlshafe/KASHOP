@@ -9,11 +9,10 @@ An e-commerce REST API built with **ASP.NET Core (.NET 10)**, **Entity Framework
 
 ## Features
 
-**Done so far**
-
 - **Layered architecture**: Presentation (API), Business Logic and Data Access layers in separate projects
 - **Generic repository** with async methods, `CancellationToken` support and filtered queries
-- **Categories**: create, list, get by id, delete
+- **Result pattern**: services return a `Result<T>` (success flag, data, error messages and an error type) instead of `bool`, `null` or tuples
+- **Categories**: create, list, get by id, delete (duplicate names are rejected, and a category that still has products can't be deleted)
 - **Brands**: list and add
 - **Products**: create with image upload, list all
 - **Multilingual content** (English and Arabic): category and product names/descriptions are stored as translations, and the response language is picked from the `Accept-Language` header
@@ -25,17 +24,6 @@ An e-commerce REST API built with **ASP.NET Core (.NET 10)**, **Entity Framework
 - **Role seeding** at startup: `SuperAdmin`, `Admin`, `User`
 - **Mapster** for mapping between entities and DTOs
 - **EF Core migrations** with seed data for categories and brands
-
-**Planned / in progress**
-
-- [x] Email confirmation
-- [ ] Resend confirmation email and password reset
-- [ ] Role-based authorization on admin endpoints
-- [ ] Update endpoints for categories, brands and products
-- [ ] Product details, search, filtering and pagination
-- [ ] Cart, orders and checkout
-- [ ] Global error handling and input validation
-- [ ] API documentation UI and unit tests
 
 ---
 
@@ -63,6 +51,7 @@ KASHOP/
 │   └── Program.cs        # DI, Identity, JWT, localization setup
 │
 ├── KASHOP.BLL/           # Business logic layer
+│   ├── Common/           # Result<T> and ErrorType
 │   ├── Settings/         # AuthService, Mapster config, supported languages
 │   ├── CategoryService.cs
 │   ├── ProductService.cs
@@ -109,7 +98,7 @@ Audit fields are filled in one place: `ApplicationDbContext.SaveChangesAsync` re
 | `GET` | `/api/Categories` | List categories | 🔒 |
 | `GET` | `/api/Categories/{id}` | Get a category by id | 🔒 |
 | `POST` | `/api/Categories` | Create a category with translations | 🔒 |
-| `DELETE` | `/api/Categories/{id}` | Delete a category | 🔒 |
+| `DELETE` | `/api/Categories/{id}` | Delete a category (only if it has no products) | 🔒 |
 | `GET` | `/api/Brands` | List brands | |
 | `POST` | `/api/Brands` | Add a brand | |
 | `GET` | `/api/Products` | List products | 🔒 |
@@ -134,6 +123,22 @@ Content-Type: application/json
   ]
 }
 ```
+
+### Error handling
+
+Every service method returns a `Result<T>`:
+
+```csharp
+public class Result<T>
+{
+    public T? Data { get; set; }
+    public bool IsSuccess { get; }
+    public List<string> Errors { get; set; }
+    public ErrorType ErrorType { get; set; }   // Validation, UnAuthorized, Forbidden, NotFound, Conflict
+}
+```
+
+Services create results with factory methods such as `Result<T>.Success(data)`, `Result<T>.NotFound([...])` or `Result<T>.Conflict([...])`, so the reason for a failure travels with it to the controller. Failed requests currently return `400 Bad Request` with the error messages.
 
 ---
 
@@ -211,6 +216,7 @@ In development, the OpenAPI document is available at `/openapi/v1.json`. You can
 - Async programming with `CancellationToken`
 - Sending emails with SMTP and confirming accounts with Identity tokens
 - Overriding `SaveChangesAsync` for automatic audit fields
+- The Result pattern for returning errors without exceptions
 
 ---
 
