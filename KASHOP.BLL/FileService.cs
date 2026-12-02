@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Http;
+﻿using KASHOP.BLL.Common;
+using Microsoft.AspNetCore.Http;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -10,7 +11,7 @@ namespace KASHOP.BLL
         private static readonly string[] AllowedExtensions = { ".jpg", ".png", ".webp" };
         private const long MaxFileSize = 2 * 1024 * 1024; //2MB
         private static readonly string ImagePath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "images");
-        public async Task<string?> UploadAsync(IFormFile file, CancellationToken cancellationToken = default)
+        public async Task<Result<string?>> UploadAsync(IFormFile file, CancellationToken cancellationToken = default)
         {
             if (file == null || file.Length == 0 || file.Length > MaxFileSize) return null;
             var extension = Path.GetExtension(file.FileName).ToLower();
@@ -23,7 +24,7 @@ namespace KASHOP.BLL
             await using var stream = File.Create(filePath);
             await file.CopyToAsync(stream, cancellationToken);
 
-            return fileName;
+            return Result<string?>.Success(fileName);
         }
         public void Delete(string filename)
         {

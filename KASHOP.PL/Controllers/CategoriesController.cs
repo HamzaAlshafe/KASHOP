@@ -24,28 +24,28 @@ namespace KASHOP.PL.Controllers
         public async Task<IActionResult> Index(CancellationToken cancellationToken = default)
         {
             var categories = await _service.GetAllAsync(cancellationToken);
-            return Ok(categories);
+            return Ok(categories.Data);
         }
 
         [HttpPost("")]
         public async Task<IActionResult> Create(CategoryRequest request, CancellationToken cancellationToken)
         {
             var result = await _service.CreateAsync(request, cancellationToken);
-            return result ? Ok() : BadRequest();
+            return result.IsSuccsess ? Ok() : BadRequest();
         }
 
         [HttpGet("{id}")]
         public async Task<IActionResult> GetById(int id, CancellationToken cancellationToken)
         {
             var result = await _service.GetByIdAsync(id, cancellationToken);
-            return result is not null ? Ok(result) : BadRequest();
+            return result.Data is not null ? Ok(result.Data) : BadRequest();
         }
 
         [HttpDelete("{id}")]
         public async Task<IActionResult> Delete(int id,CancellationToken cancellationToken)
         {
             var result = await _service.DeleteAsync(id,cancellationToken);
-            return result ? Ok():BadRequest();
+            return result.IsSuccsess ? Ok():BadRequest();
         }
     }
 }

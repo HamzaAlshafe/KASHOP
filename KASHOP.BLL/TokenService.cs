@@ -1,4 +1,5 @@
-﻿using KASHOP.DAL.Models;
+﻿using KASHOP.BLL.Common;
+using KASHOP.DAL.Models;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Configuration;
 using Microsoft.IdentityModel.Tokens;
@@ -20,7 +21,7 @@ namespace KASHOP.BLL
             _configration = configration;
             _userManager = userManager;
         }
-        public async Task<string> GenerateJwtAsync(ApplicationUser user)
+        public async Task<Result<string>> GenerateJwtAsync(ApplicationUser user)
         {
             var roles = await _userManager.GetRolesAsync(user);
             var userClaims = new List<Claim>()
@@ -41,7 +42,7 @@ namespace KASHOP.BLL
                 expires: DateTime.Now.AddDays(5),
                  signingCredentials: credentials
         );
-            return new JwtSecurityTokenHandler().WriteToken(token);
+            return Result<string>.Success(new JwtSecurityTokenHandler().WriteToken(token));
         }
     }
 }

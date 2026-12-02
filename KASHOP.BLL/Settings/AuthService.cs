@@ -1,4 +1,5 @@
-﻿using KASHOP.DAL.DTO.Requests;
+﻿using KASHOP.BLL.Common;
+using KASHOP.DAL.DTO.Requests;
 using KASHOP.DAL.DTO.Responses;
 using KASHOP.DAL.Models;
 using Mapster;
@@ -28,14 +29,14 @@ namespace KASHOP.BLL.Settings
             _signInManager = signInManager;
             _emailService = emailService;
         }
-        public async Task<(bool Success, List<string> Errors)> RegisterAsync(RegisterRequest request)
+        public async Task<Result<bool>> RegisterAsync(RegisterRequest request)
         {
             var user = request.Adapt<ApplicationUser>();
             var result = await _userManager.CreateAsync(user,request.Password);
 
             if (!result.Succeeded)
             {
-                return (false, result.Errors.Select(e => e.Description).ToList());
+                return Result<bool>.Validation(result.Errors.Select(e => e.Description).ToList());
             }
 
             var token = await _userManager.GenerateEmailConfirmationTokenAsync(user);
@@ -44,45 +45,42 @@ namespace KASHOP.BLL.Settings
             var link = $"https://localhost:7000/api/auth/confirm-email?userId={user.Id}&token={encodedToken}";
 
             await _emailService.SendEmailAsync(user.Email,"Confirm Your Email",$"Click here to confirm your email : <a href={link}>Confirm Email</a>");
-            return (true, []);
+            return Result<bool>.Success(true);
         }
 
-        public async Task<(bool Success, List<string> Errors, LoginResponse response)> LoginAsync(LoginRequest request)
+        public async Task<Result<LoginResponse>> LoginAsync(LoginRequest request)
         {
             var user = await _userManager.FindByEmailAsync(request.Email);
             if (user is null)
-                return (false, ["invalid Email or Passsword"], null);
+            return Result<LoginResponse>.UnAuthorized(["invalid Email or Passsword"]);
 
             var result = await _signInManager.CheckPasswordSignInAsync(user, request.Password, true);
             if (result.IsNotAllowed)
-                return (false, ["Confirm Your Email"], null);
+                 return Result<LoginResponse>.UnAuthorized(["Confirm Your Email"]);
             if (result.IsLockedOut)
-                return (false, ["Account is locked out, try again later"], null);
-            
-            if(!result.Succeeded)
-                return (false, ["invalid Email or Passsword"], null);
+                 return Result<LoginResponse>.UnAuthorized(["Account is locked out, try again later"]);
+
+            if (!result.Succeeded)
+                return Result<LoginResponse>.UnAuthorized(["invalid Email or Passsword"]);
 
             var token = await _tokenService.GenerateJwtAsync(user);
-            var response = new LoginResponse()
-            {
-                Token = token
-            };
-            return (true, [], response);
+            return Result<LoginResponse>.Success(new LoginResponse { Token = token.Data });
 
         }
 
-        public async Task<(bool Success,string Error)> ConfirmEmailAsync(string userId, string token)
+        public async Task<Result<bool>> ConfirmEmailAsync(string userId, string token)
         {
             var user = await _userManager.FindByIdAsync(userId);
             if(user is null)
-                return (false, "Invalid Confirmation Link");
+                return Result<bool>.Validation(["Invalid Confirmation Link"]);
 
-            if(user.EmailConfirmed)
-                return (false, "Email is already confirmed");
+            if (user.EmailConfirmed)
+                return Result<bool>.Success(true);
 
             var result = await _userManager.ConfirmEmailAsync(user, token);
-            return result.Succeeded ? (true, null) : (false, "Email confirmation failed");
+            return result.Succeeded ? Result<bool>.Success(true) : Result<bool>.Validation(["Email confirmation failed"]);
         }
         
     }
+    
 }

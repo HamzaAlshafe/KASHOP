@@ -1,4 +1,5 @@
-﻿using KASHOP.DAL.DTO.Requests;
+﻿using KASHOP.BLL.Common;
+using KASHOP.DAL.DTO.Requests;
 using KASHOP.DAL.Models;
 using KASHOP.DAL.Repositories;
 using Mapster;
@@ -17,10 +18,12 @@ namespace KASHOP.BLL
             _fileservice = fileService;
             _productrepo = productrepo;
         }
-        public async Task<bool> CreateAsync(ProductRequest request, CancellationToken cancellationToken = default)
+        public async Task<Result<bool>> CreateAsync(ProductRequest request, CancellationToken cancellationToken = default)
         {
-            var ImageName = await _fileservice.UploadAsync(request.MainImage, cancellationToken);
-            if (ImageName == null) return false;
+            var UploadResult = await _fileservice.UploadAsync(request.MainImage, cancellationToken);
+            if (!UploadResult.IsSuccsess) return Result<bool>.Validation(UploadResult.Errors);
+            var ImageName = UploadResult.Data;
+            if (ImageName == null) return Result<bool>.NotFound([""]);
 
             var product = request.Adapt<Product>();
             product.MainImage = ImageName;
@@ -34,17 +37,18 @@ namespace KASHOP.BLL
                 _fileservice.Delete(ImageName);
                 throw;
             }
-            return true;
+            return Result<bool>.Success(true);
         }
 
-        public async Task<List<ProductResponse>> GetAllAsync(CancellationToken cancellationToken = default)
+        public async Task<Result<List<ProductResponse>>> GetAllAsync(CancellationToken cancellationToken = default)
         {
             var products = await _productrepo.GetAsync(
                 includes: [p=>p.Translations, p=>p.Category.Translations],
                 cancellationToken: cancellationToken
                 );
 
-            return products.Adapt<List<ProductResponse>>();
+            return Result<List<ProductResponse>>.Success(products.Adapt<List<ProductResponse>>());
+            
         }
     }
 }

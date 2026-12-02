@@ -22,7 +22,7 @@ namespace KASHOP.PL.Controllers
         {
             var result = await _productService.GetAllAsync(cancellationToken);
 
-            return Ok(result);
+            return Ok(result.Data);
         }
         [HttpPost("")]
 
@@ -30,7 +30,7 @@ namespace KASHOP.PL.Controllers
         {
             var result = await _productService.CreateAsync(request, cancellationToken);
             
-            return result ? Ok() : BadRequest("Invalid product data");
+            return result.IsSuccsess ? Ok() : BadRequest("Invalid product data");
         }
     }
 }
