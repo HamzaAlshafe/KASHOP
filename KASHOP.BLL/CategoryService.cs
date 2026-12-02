@@ -52,6 +52,7 @@ namespace KASHOP.BLL
                 includes: [c=>c.Translations]
                 ,cancellationToken: cancellationToken
                 );
+            if (category is null) return Result<CategoryResponse?>.NotFound(["Category not found"]);
 
             return Result<CategoryResponse?>.Success(category.Adapt<CategoryResponse>());
         }

@@ -30,7 +30,7 @@ namespace KASHOP.PL.Controllers
         {
             var result = await _productService.CreateAsync(request, cancellationToken);
             
-            return result.IsSuccsess ? Ok() : BadRequest("Invalid product data");
+            return result.IsSuccess ? Ok() : BadRequest("Invalid product data");
         }
     }
 }

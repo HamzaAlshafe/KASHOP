@@ -13,9 +13,9 @@ namespace KASHOP.BLL
         private static readonly string ImagePath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "images");
         public async Task<Result<string?>> UploadAsync(IFormFile file, CancellationToken cancellationToken = default)
         {
-            if (file == null || file.Length == 0 || file.Length > MaxFileSize) return null;
+            if (file == null || file.Length == 0 || file.Length > MaxFileSize) return Result<string?>.Validation(["Image must be between 1 byte and 2 MB"]);
             var extension = Path.GetExtension(file.FileName).ToLower();
-            if (!AllowedExtensions.Contains(extension)) return null;
+            if (!AllowedExtensions.Contains(extension)) return Result<string?>.Validation(["Only .jpg, .png and .webp images are allowed"]);
 
             var fileName = Guid.NewGuid().ToString() + extension; //grerwer123123.jpg
             Directory.CreateDirectory(ImagePath);

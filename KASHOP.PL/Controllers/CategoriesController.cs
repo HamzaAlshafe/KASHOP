@@ -31,7 +31,7 @@ namespace KASHOP.PL.Controllers
         public async Task<IActionResult> Create(CategoryRequest request, CancellationToken cancellationToken)
         {
             var result = await _service.CreateAsync(request, cancellationToken);
-            return result.IsSuccsess ? Ok() : BadRequest();
+            return result.IsSuccess ? Ok() : BadRequest();
         }
 
         [HttpGet("{id}")]
@@ -45,7 +45,7 @@ namespace KASHOP.PL.Controllers
         public async Task<IActionResult> Delete(int id,CancellationToken cancellationToken)
         {
             var result = await _service.DeleteAsync(id,cancellationToken);
-            return result.IsSuccsess ? Ok():BadRequest();
+            return result.IsSuccess ? Ok():BadRequest();
         }
     }
 }

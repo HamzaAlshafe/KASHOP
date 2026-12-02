@@ -17,13 +17,13 @@ namespace KASHOP.BLL.Common
     public class Result<T>
     {
         public T? Data { get; set; }
-        public bool IsSuccsess { get; }
+        public bool IsSuccess { get; }
         public List<string> Errors { get; set; }
         public ErrorType ErrorType { get; set; }
         
         private Result(bool isSuccess,T? data, List<string> errors,ErrorType errorType )
         {
-            IsSuccsess = isSuccess;
+            IsSuccess = isSuccess;
             Data = data;
             Errors = errors;
             ErrorType = errorType;

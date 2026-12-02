@@ -21,7 +21,7 @@ namespace KASHOP.BLL
         public async Task<Result<bool>> CreateAsync(ProductRequest request, CancellationToken cancellationToken = default)
         {
             var UploadResult = await _fileservice.UploadAsync(request.MainImage, cancellationToken);
-            if (!UploadResult.IsSuccsess) return Result<bool>.Validation(UploadResult.Errors);
+            if (!UploadResult.IsSuccess) return Result<bool>.Validation(UploadResult.Errors);
             var ImageName = UploadResult.Data;
             if (ImageName == null) return Result<bool>.NotFound([""]);
 
